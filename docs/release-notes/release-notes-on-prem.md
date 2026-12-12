@@ -17,6 +17,44 @@ import TabItem from '@theme/TabItem';
 <TabItem value="V4.x 版本" default>
 ```
 
+## 4.25.0
+
+### 新增功能
+
+- [数据校验](../user-guide/verify-data.md#配置自定义查询校验)新增**自定义查询校验**，支持通过只读 SQL 或 MongoDB 聚合管道指定比对范围，并支持数值容差配置与一致样例查看
+- [控制台首页](../user-guide/workshop.md#tapdata-enterprise)新增按安装节点筛选系统趋势（吞吐量与 API 请求量），并支持查看近 7 天或自定义历史时段
+- [PostgreSQL](../prerequisites/on-prem-databases/postgresql.md#支持同步的操作) 作为源库时支持同步普通视图，支持全量同步和字段轮询增量同步
+- [CSV](../prerequisites/files/csv.md#配置源节点分隔符与表头) 作为源时支持自定义列分隔符（含多字符分隔符与制表符）
+- [Db2 for i（AS/400）](../prerequisites/on-prem-databases/db2-for-i.md#支持同步的操作) 作为源库时支持发现并全量同步视图数据
+
+### 功能优化
+
+- 升级[告警中心](../user-guide/other-settings/notification.md)，整合**通知记录**与**告警列表**并将原**通知设置**归并至**告警设置**，便于跟踪告警恢复、关闭状态及各收件人的发送结果
+- 支持为[数据校验](../user-guide/verify-data.md)任务单独配置告警收件人，执行错误与数据差异可独立触发通知
+- 升级企业版[审计日志](../user-guide/operation-log.md)，完善多维筛选、变更详情查看、自定义日志保留天数与独立 CSV 导出权限控制
+- 增强敏感凭据保护：默认掩码隐藏用户访问码与 API 客户端密钥并审计复制，[脱敏导出项目](../user-guide/advanced-settings/manage-project/deploy-project.md)时隐藏私钥与密码并在导入时保留目标端已有凭据
+- 支持批量调整多个连接的 Agent 分配策略，保存前可自动检测并批量处理冲突任务，详见[管理连接](../user-guide/manage-connection.md#批量设置-agent-与任务冲突处理)
+- 优化私有化部署的创建连接页面，默认进入**推荐**视图集中展示当前环境可用数据源
+- [共享挖掘](../user-guide/advanced-settings/share-mining.md)监控详情新增日志保存时长展示，便于确认历史增量日志是否仍在保留期内
+- 优化 [PostgreSQL](../prerequisites/on-prem-databases/postgresql.md#节点高级特性) 及相关派生连接器的目标表清空策略，新增**清空表时级联**开关以防误清空外键子表
+- 优化 [MongoDB](../prerequisites/on-prem-databases/mongodb.md) 对 `Decimal128` 高精度数值的读写与条件查询处理，减少精度损失
+- 优化 [Paimon Plus](../prerequisites/warehouses-and-lake/paimon.md) 日期与高精度数值类型映射，支持按表配置 Deduplicate 表的更新字段完整性校验并兼容旧任务表属性
+- 提升达梦模型发现与 Doris 部分表刷新的响应速度，并采用流式读取降低 Doris 大表数据校验的内存占用
+
+### 缺陷修复
+
+- 修复大事务磁盘溢写后重启可能重复写入、纯增量任务恢复后状态异常，以及共享挖掘停止旧任务导致下游位点恢复异常的问题
+- 修复正则选表重启后新增表漏做全量同步、源端字段变更导致脚本输出字段丢失，以及刷新模型后已选表、主键或 DDL 配置丢失的问题
+- 修复定时校验提前重复执行、单个邮箱地址拒收导致同批次其他收件人收不到告警邮件，以及已授权子账号配置 Webhook 告警报错的问题
+- 修复已授权的非管理员用户创建或更新 API 客户端报错，以及 API 描述含换行或工作进程重启后服务监控异常的问题
+- 修复部分 Linux 环境下导出连接配置失败、任务输入输出行数显示异常，以及共享缓存过期后连接未释放的问题
+- 修复 MySQL 多行 DDL 解析异常、负 `TIME` 值符号错误，以及部分 MySQL、MariaDB 版本增量初始化失败的问题
+- 修复 PostgreSQL 外键信息读取和连接释放异常，以及 OceanBase（MySQL 模式）原生 CDC 任务重置后临时目录残留的问题
+- 修复 SQL Server 非 Unicode 字符可能乱码、CDC 满批次末行重复读取，以及增量轮询与表结构变更冲突的问题
+- 修复 Oracle、Db2 部分日志及复合加列 DDL 解析异常、Db2 for i 历史 LOB 读取定位错误，以及达梦读取大字段日志可能停滞的问题
+- 修复 [MongoDB](../prerequisites/on-prem-databases/mongodb.md) 4.x 增量启动位点偏差、6.0 及以上版本新建源节点时“文档原像”默认配置未生效，以及条件查询弹窗无法打开的问题
+- 修复 [Paimon Plus](../prerequisites/warehouses-and-lake/paimon.md) 外部调整列顺序后写入错行、部分复合键哈希碰撞（存量表迁移见[存量表升级与迁移](../prerequisites/warehouses-and-lake/paimon.md#存量表升级与迁移)），以及磁盘溢写清理失败后资源未回收的问题
+
 ## 4.24.0
 
 ### 新增功能

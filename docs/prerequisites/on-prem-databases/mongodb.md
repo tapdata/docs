@@ -44,6 +44,12 @@ import TabItem from '@theme/TabItem';
 | 日期与时间戳   | Date、Timestamp                  |
 | 特殊类型       | Min Key、Max Key、Null           |
 
+:::tip
+
+读取、写入及条件查询 `Decimal128` 字段时，TapData 会保留精确的高精度数值表示（支持 34 位十进制有效精度），避免经浮点数转换造成精度损失；当源端数值超出 `Decimal128` 可精确表示范围时，将以文本形式保留。
+
+:::
+
 ## 支持同步的操作
 
 **DML**：INSERT、UPDATE、DELETE

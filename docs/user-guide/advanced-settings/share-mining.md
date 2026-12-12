@@ -35,7 +35,7 @@ import Content from '../../reuse-content/_enterprise-features.md';
 
   ![编辑共享挖掘](../../images/edit_share_mining.png)
 
-* **监控任务详情**：单击挖掘任务对应**监控**，可查看详细挖掘信息，例如 RPS（每秒处理记录数）、增量延迟等关键指标。
+* **监控任务详情**：单击挖掘任务对应**监控**，可查看详细挖掘信息，例如 RPS（每秒处理记录数）、增量延迟等关键指标，并在详情侧栏的**基本信息**中查看当前共享挖掘的**日志保存时长**，便于排查历史增量日志是否仍在保留期内。
 
   ![](../../images/shared_mining_detail.png)
 

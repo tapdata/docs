@@ -86,6 +86,15 @@ TapData 支持全量和增量两种同步方式，涵盖单向同步和双向同
     <td> 9.7~11.x（支持 Linux、UNIX、Windows、AIX 及 AS400 平台）</td>
   </tr>
   <tr>
+    <td>Db2 for z/OS</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>IBM Db2 for z/OS 12、13（实时增量暂不支持 Data Sharing）</td>
+  </tr>
+  <tr>
     <td>Doris</td>
     <td>✅</td>
     <td>➖</td>

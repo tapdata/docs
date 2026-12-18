@@ -34,7 +34,8 @@ import TabItem from '@theme/TabItem';
 
 ## 支持同步的操作
 
-仅**DML**：INSERT、UPDATE、DELETE
+- **DML**：INSERT、UPDATE、DELETE
+- **视图读取**：支持发现视图并执行全量同步
 
 :::tip
 
@@ -51,6 +52,7 @@ import TabItem from '@theme/TabItem';
     ```
 
 - 获取增量变更时，系统会以多线程方式执行 Db2 for i 命令与 SQL 语句读取增量日志，因此会给数据库带来一定压力，并占用网络带宽和磁盘 I/O 资源。
+- 将 Db2 for i 的**视图**作为源对象执行全量读取时，请确保同步账号同时具备该视图及其底层表的读取权限，且不要将视图配置为基于 Journal 的实时日志增量同步。
 
 ## 准备工作
 

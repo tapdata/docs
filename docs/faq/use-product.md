@@ -126,6 +126,6 @@ import Content2 from '../reuse-content/_enterprise-features.md';
 
 TapData 社区版内置 MySQL、PostgreSQL、MongoDB 等常用数据源，完整列表请参考 [支持的数据源](../prerequisites/supported-databases.md)。
 
-如需更多数据源，可克隆 [TapData Connectors](https://github.com/tapdata/tapdata-connectors) 仓库，按教程编译后注册到本地社区版。
+如需添加或更新更多数据源，可在**连接管理**单击**创建连接**，通过连接器目录直接在线安装或更新社区版支持的连接器（注册前系统会自动校验配置仓库提供的 `.sha256` 校验和，详见[管理连接](../user-guide/manage-connection.md#创建连接)）。
 
-您也可参考源码开发自定义数据源，欢迎提交 PR，帮助更多用户使用 TapData。
+如需开发自定义数据源，也可克隆 [TapData Connectors](https://github.com/tapdata/tapdata-connectors) 仓库，按教程编译后注册到本地社区版，欢迎提交 PR 帮助更多用户使用 TapData。

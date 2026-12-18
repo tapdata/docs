@@ -53,6 +53,7 @@ import TabItem from '@theme/TabItem';
 * 通过 Binlog 采集表的增量数据时，频繁的数据变更可能会占用数据库一定的 CPU 和磁盘 I/O 资源。
 * 在 MySQL 5.6 及更早版本中，应预处理 **TIME** 类型的时分秒为负数的数据（例如转换为合法的正值），以免增量采集发生异常。
 * 在某些基于 MySQL 内核的数据源，若使用了原生 MySQL 不支持的 Schema 或函数，可能导致增量采集出错，此类情况可联系 [TapData 技术支持](../../appendix/support.md)进行适配。
+* 源节点启用**高性能模式**后，增量同步期间对名称含特殊字符（如 `￥`、`€`、`£`）的库表执行 `ALTER TABLE` 时，需分别用反引号括起库名和表名（如 ``ALTER TABLE `src`.`订单￥明细` ADD COLUMN amount INT``），避免表结构变更漏同步或误匹配同实例其他库的同名表。
 
 ## 功能限制
 

@@ -57,6 +57,7 @@ import TabItem from '@theme/TabItem';
 
 * SQL Server 的 CDC 方案对 DDL 采集支持较弱，隐式提交的 DDL 不会记录在 cdc.ddl_history 表中，可能影响同步。此外，执行 DDL 操作后，CT 表不会自动更新，系统通过轮询检测并重建 CT 表，因此 DDL 和 DML 在短时间内或同一事务中同时发生，可能导致 DML 数据丢失。
 
+* SQL Server 作为源库时，非 Unicode 字符串字段（如 `char`、`varchar`、`text`）会按列或数据库的排序规则（Collation）进行字符集解码，以减少非 UTF-8 字符集下的乱码风险；请确保源库字段排序规则与实际存储内容一致。
 * SQL Server 作为源库时，如果对增量同步表的字段执行了 DDL 操作（如增加字段），您需要执行下述操作重启变更数据捕获，否则可能出现数据无法同步或报错等情况。
 
 <details>

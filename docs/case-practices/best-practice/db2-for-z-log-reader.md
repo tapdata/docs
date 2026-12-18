@@ -33,7 +33,7 @@ Db2LogReader 发布包包含以下核心组件：
 
 | 准备项 | 协同角色 | 具体要求 |
 | --- | --- | --- |
-| z/OS 运行身份、工具与空间 | z/OS 管理员 | 1. 准备专用非特权账号 `ZOS_USER`（禁止使用 UID 0），具备专用 USS 安装及运行目录读写权，以及 JES 作业提交、查询与取消权限。<br/>2. 确认站点可用 ZOAU 工具：`opercmd`、`procwhence`、`dcat`、`dls`、`apfadm`（自动创建 Reader Load PDSE 另需 `dtouch`、`drm`）。<br/>3. 为独立安装与运行目录预留充足的 zFS 容量与用户配额，勿将安装目录指向用户 home 根目录。 |
+| z/OS 运行身份、工具与空间 | z/OS 管理员 | 1. 准备专用非特权账号 `ZOS_USER`（禁止使用 UID 0），具备专用 USS 安装及运行目录读写和执行权限，以及 JES 作业提交、查询与取消权限。<br/>2. 确认站点可用 ZOAU 工具：`opercmd`、`procwhence`、`dcat`、`dls`、`apfadm`（自动创建 Reader Load PDSE 另需 `dtouch`、`drm`）。<br/>3. 为独立安装与运行目录预留充足的 zFS 容量与用户配额，勿将安装目录指向用户 home 根目录。 |
 | Reader 装载库与 APF | z/OS 管理员 | 为 `TAP306RD` 准备专用 Load PDSE（勿与 Db2 的 `SDSNLOAD` 混淆）并加入动态 APF 列表。部署流程会自动检查并在权限允许时尝试补加；若部署账号无 APF 管理权限，需由 z/OS 管理员协助授权。 |
 | Db2 子系统与 IFI 权限 | Db2 管理员 | 1. 确认活动 `SSID`、`DDF Location`、IFI Plan 及启动库 `SDSNEXIT`/`SDSNLOAD`（单子系统环境可由安装器自动发现）。<br/>2. JDBC 连接账号与 Reader Worker 运行身份（`ZOS_USER`）为两套独立权限主体，需为 `ZOS_USER` 对应的 Db2 授权 ID 授予 `MONITOR2`（如 `GRANT MONITOR2 TO <READER_AUTHID>;`）、IFI Plan 执行权限以及 Db2 启动库访问权限。<br/>3. 未指定现有 Plan 时，安装器可在具备 JES 提交、Db2 BIND 和系统目录写权限的前提下按 `DB2_MANAGED_IFI_PLAN`（默认 `TAP306P`）自动创建；受限站点请由 DBA 预先绑定并在配置中指定 `DB2_IFI_PLAN`。 |
 | 双向网络与端口 | 网络 / TapData 管理员 | 1. z/OS 主机可访问 `TM_ENDPOINTS`（`http://`）用于注册与上报心跳。<br/>2. TapData 连接器运行节点可访问 `ADVERTISE_IP:ADVERTISE_PORT`（`ADVERTISE_IP` 须为 z/OS 本机可绑定的网卡 IP）。 |
@@ -42,6 +42,12 @@ Db2LogReader 发布包包含以下核心组件：
 
 1. [联系 TapData 团队](../../appendix/support.md)获取适用于 z/OS 的 Db2LogReader 发布包，**上传至目标 Db2 所在的 z/OS 主机 USS 受控目录并解压**（例如 `/u/db2rdr/ifi306-package`，请勿上传到 TapData 服务器，也勿直接解压到用户 home 根目录或最终安装目录）。
 
+   :::note 部署目录要求
+
+   请在 z/OS USS 中指定独立的安装目录（例如 `/u/db2rdr/db2logreader-ifi0306`）并在下一步显式配置 `INSTALL_DIR`；**若留空，安装器会默认使用执行安装命令时的当前目录**。目录须使用绝对路径（建议仅含英文字母、数字、`_`、`-`），与发布包目录分开，确保部署及运行用户具备读写和执行权限及充足空间/配额，严禁使用用户 home 根目录或与其他应用共用，以免卸载时误删文件。
+
+   :::
+
 2. 在解压后的发布包根目录（包含 `package/` 目录）复制并编辑安装配置文件 `install.env`（采用纯文本 `KEY=VALUE` 格式，值两端不加引号、行尾不加注释；请勿写入密码、私钥、TM Token 或 Shell 命令，并确保文件仅对 `ZOS_USER` 可读）：
 
    ```ini
@@ -49,7 +55,7 @@ Db2LogReader 发布包包含以下核心组件：
    ZOS_USER=DB2RDR
    ADVERTISE_IP=<zOS本机可绑定IP>
    ADVERTISE_PORT=9443
-   TM_ENDPOINTS=http://<TapData_Manager地址>:8080/api
+   TM_ENDPOINTS=http://<TapData_Manager地址>:8080
    INSTALL_DIR=/u/db2rdr/db2logreader-ifi0306
 
    # 以下 Db2 现场项留空时由安装器自动发现；存在多个候选或受限环境时请显式填写
@@ -67,9 +73,9 @@ Db2LogReader 发布包包含以下核心组件：
    | `ZOS_USER` | 必填 | 专用非特权 z/OS 运行账号。 |
    | `ADVERTISE_IP` | 必填 | Manager 本机绑定并向 TapData 公布的 IP 地址，须对 TapData 运行节点可达（不可填 `localhost` 或未配置在本机网卡的外部地址）。 |
    | `ADVERTISE_PORT` | 必填（示例 `9443`） | Manager HTTP 监听端口，请确保端口未被占用且防火墙已放行。 |
-   | `TM_ENDPOINTS` | 自动注册或首次生成手动凭据时需配置 | TapData Manager 的 `http://` 地址。同一 TM 集群的多节点可用大括号分组，例如 `{http://tm1:8080/api,http://tm2:8080/api}`；多组逻辑 TM 用逗号分隔。**即使计划采用手动关联模式，首次获取凭据前也须配置此项并启动一次 Manager**（详见[在 TapData 中关联 Reader](#在-tapdata-中关联-reader)）；留空且无预置凭据时将以离线方式运行，不自动生成凭据。 |
+   | `TM_ENDPOINTS` | 自动注册或首次生成手动凭据时需配置 | TapData Manager 服务的 `http://` 地址与端口（例如 `http://<TapData_Manager地址>:8080`，无需包含其他访问路径）。同一 TM 集群的多节点可用大括号分组，例如 `{http://tm1:8080,http://tm2:8080}`；多组逻辑 TM 用逗号分隔。**即使计划采用手动关联模式，首次获取凭据前也须配置此项并启动一次 Manager**（详见[在 TapData 中关联 Reader](#在-tapdata-中关联-reader)）；留空且无预置凭据时将以离线方式运行，不自动生成凭据。 |
    | `AGENT_NAME` / `AGENT_ID` | 可选（默认自动生成） | 留空时由 Manager 自动生成实例名与 UUID。迁移或重装时应保留已有身份，切勿同时运行两个使用相同身份的 Manager 实例。 |
-   | `INSTALL_DIR` | 推荐显式指定 | 独立的专用安装目录，请勿使用用户 home 根目录或存放其他业务文件。 |
+   | `INSTALL_DIR` | 强烈建议显式指定（留空默认当前目录） | 独立的专用安装目录，需满足上述**部署目录要求**。若留空，安装器将默认使用执行安装命令时的当前目录。 |
    | `ZOS_LOG_PATH` | 可选（默认安装目录） | 存放服务日志、状态与运行数据的 USS 绝对路径，需纳入空间监控。 |
    | `DB2_SSID` | 可留空自动发现 | 目标活动 Db2 子系统 ID（多子系统共存时建议显式指定）。 |
    | `DB2_IFI_PLAN` | 可留空 | 现场已授权的 IFI Plan 名称；留空时安装器优先探测并按需创建默认受管 Plan（`TAP306P`）。 |

@@ -116,6 +116,7 @@ const sidebars = {
                           'prerequisites/on-prem-databases/dameng',
                           'prerequisites/on-prem-databases/db2',
                           'prerequisites/on-prem-databases/db2-for-i',
+                          'prerequisites/on-prem-databases/db2-for-z',
                           'prerequisites/on-prem-databases/elasticsearch',
                           'prerequisites/on-prem-databases/gbase-8a',
                           'prerequisites/on-prem-databases/gbase-8s',
@@ -487,6 +488,7 @@ const sidebars = {
                 'case-practices/best-practice/alert-via-qqmail',
                 'case-practices/best-practice/full-breakpoint-resumption',
                 'case-practices/best-practice/raw-logs-solution',
+                'case-practices/best-practice/db2-for-z-log-reader',
             ]
         },
         ]

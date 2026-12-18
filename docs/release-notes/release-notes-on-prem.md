@@ -19,6 +19,10 @@ import TabItem from '@theme/TabItem';
 
 ## 4.25.0
 
+:::note 升级提示
+如使用**达梦**作为源库，升级至 4.25.0 前请确认增量采集账号具备 `V$SESSIONS` 和 `V$TRX` 的 `SELECT` 权限（连接测试不会校验缺权，缺少 `V$SESSIONS` 权限可能导致按指定时间启动增量同步失败）。授权语句详见[达梦连接配置](../prerequisites/on-prem-databases/dameng.md)。
+:::
+
 ### 新增功能
 
 - [数据校验](../user-guide/verify-data.md#配置自定义查询校验)新增**自定义查询校验**，支持通过只读 SQL 或 MongoDB 聚合管道指定比对范围，并支持数值容差配置与一致样例查看
